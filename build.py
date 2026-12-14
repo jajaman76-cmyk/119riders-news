@@ -306,6 +306,43 @@ def region_panel(name, r):
 </div></div>"""
 
 
+def blog_page(p):
+    cat = CATS[p["category"]]
+    links = [x for x in p.get("coupang", []) if x.get("url")]
+    ad = "이 포스팅은 쿠팡파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다." if links else ""
+    body = p.get("blog_body") or "\n\n".join(p.get("body", []))
+    src = f"\n\n출처: {p['source_name']} {p['source_url']}" if p.get("source_url") else ""
+    buy = "".join(f"\n{x['name']}: {x['url']}" for x in links)
+    site = C["site_url"].rstrip("/") + p["url"]
+    full = (ad + "\n\n" if ad else "") + body + src + ("\n\n함께 챙기면 좋은 것" + buy if buy else "") + f"\n\n119라이더스 소식 홈페이지: {site}"
+    title = p.get("blog_title") or p["title"]
+    data = json.dumps({"t": title, "b": full}, ensure_ascii=False).replace("</", "<\\/")
+    return head(f"블로그 복사용 | {p['title']}", "", f"/blog/{p['id']}/", p["image"], noindex=True) + f"""
+<main class="page"><div class="wrap" style="max-width:780px">
+<p class="small">사장님 전용 · 네이버 블로그에 붙여넣기 위한 페이지예요 (검색에는 안 나와요)</p>
+<h1 class="h2" style="font-size:26px">{e(title)}</h1>
+<div class="rp-call" style="margin:16px 0"><button class="btn main" data-copy="t">제목 복사</button><button class="btn main" data-copy="b">본문 전체 복사</button></div>
+<img src="{e(p['image'])}" alt="" style="width:100%;border-radius:14px;margin-bottom:8px"><p class="small">사진은 길게 눌러(또는 오른쪽 클릭) 저장한 뒤 블로그에 올리세요.</p>
+<pre id="blogtext" style="white-space:pre-wrap;font:16px/1.8 'Noto Sans KR',sans-serif;background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px">{e(full)}</pre>
+<p id="copied" class="small" style="color:var(--mint-d)"></p>
+</div></main>
+<script type="application/json" id="blog-data">{data}</script>
+<script>(function(){{var d=JSON.parse(document.getElementById('blog-data').textContent),m=document.getElementById('copied');document.querySelectorAll('[data-copy]').forEach(function(b){{b.addEventListener('click',function(){{var t=d[b.dataset.copy];(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){{m.textContent='복사했어요! 블로그 글쓰기 화면에 붙여넣으세요.'}},function(){{var r=document.createRange();r.selectNode(document.getElementById('blogtext'));getSelection().removeAllRanges();getSelection().addRange(r);m.textContent='길게 눌러 복사해 주세요.'}})}})}})}})()</script>
+</body></html>"""
+
+
+def kakao_page():
+    return head("카카오 연결", "", "/kakao/", noindex=True) + """
+<main class="page"><div class="wrap" style="max-width:640px;text-align:center">
+<h1 class="h2" style="font-size:26px">카카오 연결 코드</h1>
+<p>아래 코드를 복사해서 깃허브 <b>Actions → 카카오 연결 → Run workflow</b> 칸에 붙여넣으세요. 10분 안에 써야 해요.</p>
+<pre id="code" style="white-space:pre-wrap;word-break:break-all;background:#fff;border:2px solid #b9e9de;border-radius:14px;padding:18px;font-size:15px">코드가 없어요. 카카오 로그인 주소로 다시 들어와 주세요.</pre>
+<button class="btn main" id="cp">코드 복사</button><p id="msg" class="small"></p>
+</div></main>
+<script>(function(){var c=new URLSearchParams(location.search).get('code');var p=document.getElementById('code');if(c)p.textContent=c;document.getElementById('cp').onclick=function(){if(!c)return;(navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(function(){document.getElementById('msg').textContent='복사했어요!'},function(){document.getElementById('msg').textContent='코드를 길게 눌러 복사해 주세요.'})}})()</script>
+</body></html>"""
+
+
 def write(path, text):
     f = OUT / path.lstrip("/")
     if path.endswith("/"):
@@ -325,6 +362,10 @@ def main():
         write(f"/category/{s}/", category(posts, s))
     for p in posts:
         write(p["url"], article(p))
+    for p in posts:
+        if not p.get("sample"):
+            write(f"/blog/{p['id']}/", blog_page(p))
+    write("/kakao/", kakao_page())
     for name, r in C.get("region_info", {}).items():
         write(f"/region/{r['slug']}/", region_page(name, r, posts))
     write("/404.html", head("페이지를 찾을 수 없어요", "", "/404.html", noindex=True) + nav(True) +
@@ -333,7 +374,7 @@ def main():
     urls = ["/", "/category/"] + [f"/category/{s}/" for s in CATS] + [f"/region/{r['slug']}/" for r in C.get("region_info", {}).values()] + [p["url"] for p in posts if not p.get("sample")]
     (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
                                      "".join(f"<url><loc>{base}{u}</loc></url>\n" for u in urls) + "</urlset>\n", encoding="utf-8")
-    robots = "User-agent: *\nDisallow: /\n" if C.get("preview") else f"User-agent: *\nAllow: /\nSitemap: {base}/sitemap.xml\n"
+    robots = "User-agent: *\nDisallow: /\n" if C.get("preview") else f"User-agent: *\nAllow: /\nDisallow: /blog/\nDisallow: /kakao/\nSitemap: {base}/sitemap.xml\n"
     (OUT / "robots.txt").write_text(robots, encoding="utf-8")
     print(f"완료: 글 {len(posts)}개, site/ 폴더에 만들었어요.")
 

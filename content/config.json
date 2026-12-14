@@ -2,7 +2,7 @@
   "site_name": "119라이더스",
   "site_title": "119라이더스 | 배민플러스·쿠팡이츠플러스 라이더 소식",
   "site_description": "배민플러스·쿠팡이츠플러스 라이더를 위한 매일 소식. 날씨·결빙·도로 통제, 단가·정책, 안전 뉴스를 아침 9시부터 밤 10시까지 정리해 드려요.",
-  "site_url": "https://119riders-news.pages.dev",
+  "site_url": "https://119riders-news.jajaman76.workers.dev",
   "preview": true,
   "naver_site_verification": "",
   "google_site_verification": "",
@@ -226,6 +226,73 @@
       "who": "카카오톡 ID: 119rider",
       "phones": [
         "010-6499-5893"
+      ]
+    }
+  },
+  "automation": {
+    "hours_kst": [
+      9,
+      22
+    ],
+    "max_posts_per_day": 5,
+    "max_posts_per_run": 1,
+    "text_model": "gemini-3.5-flash",
+    "image_model": "gemini-3.1-flash-lite-image",
+    "make_images": true,
+    "news_queries": [
+      "배달 라이더",
+      "배민플러스",
+      "쿠팡이츠 라이더",
+      "배달 오토바이 사고",
+      "이륜차 교통사고",
+      "배달 수수료 단가",
+      "라이더 안전"
+    ],
+    "must_have_any": [
+      "배달",
+      "라이더",
+      "이륜차",
+      "오토바이",
+      "배민",
+      "쿠팡이츠",
+      "배달의민족",
+      "플랫폼 노동"
+    ],
+    "weather_points": [
+      {
+        "region": "파주A",
+        "name": "파주 운정",
+        "lat": 37.715,
+        "lon": 126.745
+      },
+      {
+        "region": "송파B",
+        "name": "서울 송파",
+        "lat": 37.505,
+        "lon": 127.11
+      }
+    ],
+    "default_images": {
+      "baemin": "/img/lounge.jpg",
+      "coupang": "/img/garage.jpg",
+      "policy": "/img/loft.jpg",
+      "weather": "/img/store.jpg",
+      "accident": "/img/store.jpg",
+      "safety": "/img/garage.jpg",
+      "notice": "/img/lounge.jpg",
+      "items": "/img/garage.jpg"
+    },
+    "coupang_by_category": {
+      "weather": [
+        "방한 장갑",
+        "라이더 우비"
+      ],
+      "items": [
+        "방한 장갑",
+        "열선 조끼"
+      ],
+      "safety": [
+        "폰 거치대"
       ]
     }
   }
