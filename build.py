@@ -130,7 +130,7 @@ def index(posts):
     slides = "".join(f'<div class="sl" data-cap="{e(s[1])}"><img src="/img/{s[0]}" alt="{e(s[1])}"{" fetchpriority=\"high\"" if i == 0 else " loading=\"lazy\""}></div>' for i, s in enumerate(S))
     texts = "".join(
         f'<div class="ht"><span class="badge">{e(s[2])}</span><{"h1" if i == 0 else "h2"}>{e(s[3])}<br><span>{e(s[4])}</span></{"h1" if i == 0 else "h2"}><p>{e(s[5])}</p>'
-        f'<div class="row"><a class="btn main" href="{s[6][1]}">{e(s[6][0])}</a><a class="btn line" href="{s[7][1]}">{e(s[7][0])}</a></div></div>' for i, s in enumerate(S))
+        f'<div class="hrow"><a class="btn main" href="{s[6][1]}">{e(s[6][0])}</a><a class="btn line" href="{s[7][1]}">{e(s[7][0])}</a></div></div>' for i, s in enumerate(S))
     dots = "".join(f'<button aria-label="{e(s[1])}"></button>' for s in S)
     counts = {c: sum(p["category"] == c for p in posts) for c in CATS}
     tabs = f'<button class="chip on" data-cat="all">전체<span>{len(posts)}</span></button>' + "".join(
@@ -190,6 +190,7 @@ def index(posts):
 <div class="vg">
 <button class="vbig lift" data-yt="{e(big['id'])}"><img src="https://i.ytimg.com/vi/{e(big['id'])}/maxresdefault.jpg" alt=""><span class="play"><svg width="72" height="72" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="rgba(0,0,0,.55)"/><path d="M26 20l18 12-18 12z" fill="#fff"/></svg></span>
 <span class="meta"><span class="new">최신 영상</span><b>{e(big['title'])}</b></span></button>
+<p class="vcap"><span class="new">최신 영상</span> {e(big['title'])}</p>
 {vids}
 </div></div></section>
 
