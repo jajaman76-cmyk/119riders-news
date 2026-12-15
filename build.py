@@ -14,6 +14,10 @@ ROOT = Path(__file__).parent
 OUT = ROOT / "site"
 C = json.loads((ROOT / "content/config.json").read_text(encoding="utf-8"))
 CATS = {c["slug"]: c for c in C["categories"]}
+try:
+    W = json.loads((ROOT / "content/weather.json").read_text(encoding="utf-8"))
+except Exception:
+    W = {}
 e = html.escape
 
 
@@ -120,6 +124,33 @@ def side():
         for t, h in links.items()) + "</div>"
 
 
+def wcard(name, w):
+    alert = ""
+    if w.get("pty") in ("눈", "비/눈", "눈날림", "빗방울·눈날림"):
+        alert = '<em class="wa snow">눈 주의</em>'
+    elif w.get("pty"):
+        alert = '<em class="wa rain">비 주의</em>'
+    elif w.get("t", 9) <= 0:
+        alert = '<em class="wa ice">결빙 주의</em>'
+    cond = w.get("pty") or "강수 없음"
+    rain = f" · {w['rain']:g}mm" if w.get("rain") else ""
+    return f'<div class="wc"><b>{e(name)}</b><span class="wt">{w["t"]:.0f}°</span><span class="wd">{e(cond)}{rain}<i> · 바람 {w.get("wind", 0):g}m/s</i></span>{alert}</div>'
+
+
+def weather_section():
+    if not W.get("cities"):
+        return ""
+    mine = [("파주A", W["regions"].get("파주A")), ("송파B", W["regions"].get("송파B"))]
+    mine = "".join(wcard(n + " 권역", w) for n, w in mine if w)
+    cities = "".join(wcard(c["name"], c) for c in W["cities"])
+    return f"""<section class="weather" id="weather"><div class="wrap">
+<div class="whead"><div><span class="eyebrow">실시간 날씨 · 매시간 업데이트</span><h2 class="h2">지금 전국 날씨</h2></div>
+<span class="small">{e(W.get('updated', ''))} · 출처: {e(W.get('source', '기상청'))}</span></div>
+<div class="wgrid mine">{mine}</div>
+<div class="wgrid">{cities}</div>
+</div></section>"""
+
+
 def index(posts):
     S = [
         ("store.jpg", "119라이더스 매장", "배민플러스 · 쿠팡이츠플러스", "오늘도 안전 배달,", "119라이더스가 함께해요", "날씨·결빙·단가·안전 소식을 아침 9시부터 밤 10시까지 자동으로 모아 드려요.", ("오늘의 소식", "#news"), ("내 지역 고르기", "#region")),
@@ -158,6 +189,8 @@ def index(posts):
 <div class="dots">{dots}</div><div class="cap"></div>
 </header>
 <div class="notice"><span class="tag">공지</span><span class="txt">{e(C['notice'])}</span><a href="/category/notice/">더보기 →</a></div>
+
+{weather_section()}
 
 <section id="about"><div class="wrap about">
 <div class="rv" style="display:flex;flex-direction:column;gap:22px">
@@ -225,6 +258,7 @@ def index(posts):
 </div></div>
 {side()}
 <script type="application/json" id="region-data">{json.dumps(C.get('region_info', {}), ensure_ascii=False).replace('</', '<\\/')}</script>
+<script type="application/json" id="weather-data">{json.dumps(W.get('regions', {}), ensure_ascii=False).replace('</', '<\\/')}</script>
 <script type="application/json" id="posts-data">{json.dumps(data, ensure_ascii=False).replace('</', '<\\/')}</script>
 """ + footer()
 
@@ -238,12 +272,21 @@ def article(p):
     links = [x for x in p.get("coupang", []) if x.get("url")]
     if links:
         buy = '<div class="buy"><b>이 소식과 함께 챙기면 좋은 것</b><br>' + "".join(f'<a class="btn main" href="{e(x["url"])}" rel="sponsored nofollow noopener" target="_blank">{e(x["name"])} 보기</a>' for x in links) + "</div>"
-    body = "".join(f"<p>{e(t)}</p>" for t in p.get("body", []))
+    cap = '<figcaption>AI로 만든 참고 이미지예요 (실제 현장 사진이 아니에요)</figcaption>' if p.get("ai_image") else ""
+    if p.get("sections"):
+        extra, parts = list(p.get("images", [])), []
+        for i, s in enumerate(p["sections"]):
+            parts.append(f"<h2>{e(s['h'])}</h2>" + "".join(f"<p>{e(t)}</p>" for t in s["p"]))
+            if i in (0, 2) and extra:
+                parts.append(f'<figure><img src="{e(extra.pop(0))}" alt="" loading="lazy">{cap}</figure>')
+        body = (f'<p class="lead">{e(p["summary"])}</p>' if p.get("summary") else "") + "".join(parts)
+    else:
+        body = "".join(f"<p>{e(t)}</p>" for t in p.get("body", []))
     return head(f"{p['title']} | {C['site_name']}", p["summary"], p["url"], p["image"], noindex=p.get("sample")) + nav(True) + f"""
 <main class="page"><div class="wrap">
 <div class="crumb"><a href="/">홈</a> › <a href="/category/{cat['slug']}/">{e(cat['name'])}</a></div>
 <article class="article">
-<img class="cover" src="{e(p['image'])}" alt="">
+<figure class="cov"><img class="cover" src="{e(p['image'])}" alt="">{cap}</figure>
 <div class="in">
 {ad}
 <span class="cat" style="color:{cat['color']}">{e(cat['name'])}</span>
@@ -322,7 +365,7 @@ def blog_page(p):
 <p class="small">사장님 전용 · 네이버 블로그에 붙여넣기 위한 페이지예요 (검색에는 안 나와요)</p>
 <h1 class="h2" style="font-size:26px">{e(title)}</h1>
 <div class="rp-call" style="margin:16px 0"><button class="btn main" data-copy="t">제목 복사</button><button class="btn main" data-copy="b">본문 전체 복사</button></div>
-<img src="{e(p['image'])}" alt="" style="width:100%;border-radius:14px;margin-bottom:8px"><p class="small">사진은 길게 눌러(또는 오른쪽 클릭) 저장한 뒤 블로그에 올리세요.</p>
+{"".join(f'<img src="{e(x)}" alt="" style="width:100%;border-radius:14px;margin-bottom:8px">' for x in [p["image"]] + p.get("images", []))}<p class="small">사진은 길게 눌러(또는 오른쪽 클릭) 저장한 뒤 블로그에 올리세요.{" AI로 만든 이미지라 블로그에도 'AI 생성 이미지'라고 적어 주세요." if p.get("ai_image") else ""}</p>
 <pre id="blogtext" style="white-space:pre-wrap;font:16px/1.8 'Noto Sans KR',sans-serif;background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px">{e(full)}</pre>
 <p id="copied" class="small" style="color:var(--mint-d)"></p>
 </div></main>

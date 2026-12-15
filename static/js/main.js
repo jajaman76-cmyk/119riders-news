@@ -28,6 +28,8 @@
   var posts = dataEl ? JSON.parse(dataEl.textContent) : [];
   var rEl = document.getElementById('region-data');
   var regions = rEl ? JSON.parse(rEl.textContent) : {};
+  var wEl = document.getElementById('weather-data');
+  var wx = wEl ? JSON.parse(wEl.textContent) : {};
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function rowHTML(p) {
     return '<a class="row" href="' + esc(p.url) + '"><span class="c" style="color:' + esc(p.color) + '">' + esc(p.cat) + '</span><span class="t">' + esc(p.title) + '</span><span class="d">' + esc(p.when) + '</span></a>';
@@ -56,15 +58,16 @@
     try { localStorage.setItem('119region', r); } catch (e) {}
     if (rname) rname.textContent = r;
     var rn2 = document.getElementById('rname2'); if (rn2) rn2.textContent = r;
-    var info = regions[r], panel = document.getElementById('rpanel');
+    var info = regions[r], panel = document.getElementById('rpanel'), w = wx[r];
+    var wline = w ? '<div class="rw"><span>' + esc(r) + ' 지금</span><b>' + Math.round(w.t) + '°</b><span>' + esc(w.pty || '강수 없음') + (w.rain ? ' · ' + w.rain + 'mm' : '') + ' · 바람 ' + w.wind + 'm/s</span>' + (w.t <= 0 && !w.pty ? '<span style="color:#1d5fa8;font-weight:700">결빙 주의</span>' : '') + '</div>' : '';
     if (panel) {
       if (info) {
-        panel.innerHTML = '<div class="rp"><a class="rp-map" href="/region/' + esc(info.slug) + '/"><img src="' + esc(info.map) + '" alt="' + esc(info.title) + ' 권역도"></a><div class="rp-info"><span class="eyebrow">' + esc(r) + ' 프로모션</span><b class="rp-head">' + esc(info.promo_head) + '</b>' + (info.examples && info.examples.length ? '<div class="rp-ex"><b>프로모션 예시</b>' + info.examples.map(function (x) { return '<span>' + esc(x[0]) + '</span><em>' + esc(x[1]) + '</em>'; }).join('') + '</div>' : '') + '<ul>' +
+        panel.innerHTML = wline + '<div class="rp"><a class="rp-map" href="/region/' + esc(info.slug) + '/"><img src="' + esc(info.map) + '" alt="' + esc(info.title) + ' 권역도"></a><div class="rp-info"><span class="eyebrow">' + esc(r) + ' 프로모션</span><b class="rp-head">' + esc(info.promo_head) + '</b>' + (info.examples && info.examples.length ? '<div class="rp-ex"><b>프로모션 예시</b>' + info.examples.map(function (x) { return '<span>' + esc(x[0]) + '</span><em>' + esc(x[1]) + '</em>'; }).join('') + '</div>' : '') + '<ul>' +
           info.promo.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul><p class="small" style="margin:0">근무지역: ' + esc(info.dongs.join(' · ')) + '</p>' +
           '<div class="rp-call">' + (info.phones || []).map(function (p) { return '<a class="btn main" href="tel:' + esc(p.replace(/-/g, '')) + '">' + esc(p) + '</a>'; }).join('') + '</div>' +
           '<a class="btn line" style="color:var(--mint-d);border-color:var(--mint-d)" href="/region/' + esc(info.slug) + '/">권역도·모집 안내 자세히 보기</a></div></div>';
       } else {
-        panel.innerHTML = '<div class="rp-wait"><b>' + esc(r) + '</b> 권역도와 프로모션은 준비 중이에요. 이 지역 날씨·도로·안전 소식은 아래에서 볼 수 있어요.</div>';
+        panel.innerHTML = wline + '<div class="rp-wait"><b>' + esc(r) + '</b> 권역도와 프로모션은 준비 중이에요. 이 지역 날씨·도로·안전 소식은 아래에서 볼 수 있어요.</div>';
       }
     }
     var L = posts.filter(function (p) { return p.region === r || p.region === '전체'; }).slice(0, 6);

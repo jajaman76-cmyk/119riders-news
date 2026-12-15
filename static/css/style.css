@@ -136,6 +136,20 @@ section{padding:100px 0}
 .rg .chips{display:flex;flex-wrap:wrap;gap:8px}
 .rlist{margin-top:24px;background:#fff;border-radius:18px;padding:8px 22px}
 
+/* weather */
+.weather{background:#fff;padding:56px 0}
+.whead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:20px}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.wgrid.mine{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin-bottom:12px}
+.wc{position:relative;display:flex;flex-direction:column;gap:2px;padding:14px 16px;border-radius:14px;background:#f2f8f6}
+.mine .wc{background:#e3f6f1;border:1.5px solid #b9e9de}
+.wc b{font-size:15px}.wt{font-size:30px;font-weight:900;line-height:1.1;color:var(--ink)}
+.wd{font-size:13px;color:var(--sub)}.wd i{font-style:normal}
+.wa{position:absolute;top:12px;right:12px;font-style:normal;font-size:12px;font-weight:700;padding:2px 8px;border-radius:8px;color:#fff}
+.wa.ice{background:#1d5fa8}.wa.snow{background:#5b6ee1}.wa.rain{background:#0f8a73}
+.rw{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:20px;padding:14px 18px;border-radius:14px;background:#fff;border:1.5px solid #b9e9de;font-size:15px}
+.rw b{font-size:24px;font-weight:900}
+
 /* region panel */
 .rp{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;margin-top:20px;background:#fff;border-radius:20px;padding:20px;border:2px solid #b9e9de}
 .rp-map img{width:100%;border-radius:14px}
@@ -186,7 +200,12 @@ footer .logo{width:72px;height:72px;border-radius:50%;background:#fff;margin-bot
 .article .in{padding:32px clamp(20px,4vw,48px) 44px}
 .article h1{margin:12px 0;font-size:clamp(26px,3.4vw,36px);line-height:1.35}
 .article .meta{font-size:14px;color:var(--mute)}
-.article .body p{font-size:17px;line-height:1.9;color:#26332f}
+.article .body p{font-size:17px;line-height:1.9;color:#26332f;word-break:keep-all}
+.article .body h2{font-size:21px;margin:34px 0 4px;padding-left:12px;border-left:4px solid var(--mint-d,#0f8a73);line-height:1.4}
+.article .body .lead{font-size:17.5px;font-weight:500;background:#f2f8f6;border-radius:14px;padding:16px 18px;margin:20px 0}
+.article figure{margin:22px 0}.article figure img{width:100%;border-radius:14px;display:block}
+.article figure.cov{margin:0;position:relative}.article figure.cov figcaption{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.55);color:#fff;padding:3px 9px;border-radius:8px}
+.article figcaption{font-size:12.5px;color:var(--mute);margin-top:6px}
 .ad{background:#fff7e0;border:1px solid #f0d9a8;color:#5a4300;border-radius:12px;padding:10px 14px;font-size:14px;margin:16px 0}
 .sample{background:#ffe9a8;color:#5a4300;border-radius:12px;padding:10px 14px;font-size:14px;margin:16px 0}
 .source{margin-top:24px;padding:16px;border-radius:12px;background:#f2f8f6;font-size:15px}
@@ -213,6 +232,12 @@ footer .logo{width:72px;height:72px;border-radius:50%;background:#fff;margin-bot
 /* 폰 화면 */
 @media (max-width:600px){
   section{padding:64px 0}
+  .weather{padding:40px 0}
+  .wgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .wgrid .wc{padding:10px 10px 12px}
+  .wgrid:not(.mine) .wd i{display:none}
+  .wgrid:not(.mine) .wa{position:static;align-self:flex-start;margin-top:4px;font-size:11px;padding:1px 6px}
+  .wt{font-size:24px}
   .fx{padding:80px 0}
   .topbar{justify-content:center;gap:10px;font-size:12px;padding:6px 12px}
   .topbar span{display:none}
